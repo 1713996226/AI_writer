@@ -1,0 +1,36 @@
+{
+  "name": "AI-writer-helper",
+  "version": "1.0.0",
+  "description": "面向长篇连载的 AI 小说写作工作流系统。通过多 agent 协作、内容填充稿、正文候选、设定检索、数值台账和归档审计，支持可持续维护的小说项目生产。",
+  "author": {
+    "name": "1713996226",
+    "url": "https://github.com/1713996226"
+  },
+  "license": "GPL-3.0",
+  "pricing": {
+    "tier": "free"
+  },
+  "permissions": [],
+  "dependencies": {},
+  "tags": [
+    "novel",
+    "writing",
+    "creative",
+    "ai",
+    "fiction",
+    "storytelling",
+    "writing-assistant",
+    "long-form"
+  ],
+  "category": "creative",
+  "repository": "https://github.com/1713996226/AI_writer",
+  "files": [
+    "SKILL.md",
+    "agents/",
+    "skills/",
+    "knowledge/",
+    "memory/",
+    "templates/",
+    "tools/"
+  ]
+}
