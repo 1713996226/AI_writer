@@ -326,7 +326,11 @@ def write_memory_index(project_path: Path) -> None:
     memory_dir.mkdir(parents=True, exist_ok=True)
     target = memory_dir / "MEMORY.md"
     if not target.exists():
-        target.write_text("# 写作记忆库\n\n（暂无记忆）\n", encoding="utf-8")
+        target.write_text(
+            "# 写作记忆库\n\n"
+            "- [内容填充技巧白名单](content-fill-techniques.md) — 内容填充阶段专用规则；content-filler 读取后完整应用，不读取 polish-techniques.md\n",
+            encoding="utf-8",
+        )
 
 
 MEMORY_FILES = {
@@ -334,6 +338,7 @@ MEMORY_FILES = {
     "chapter-memory.md": "# 章纲写作记忆\n\n---\n\n## 条目列表\n",
     "prompt-memory.md": "# 提示词写作记忆\n\n---\n\n## 条目列表\n",
     "writing-memory.md": "# 正文写作记忆\n\n---\n\n## 条目列表\n",
+    "content-fill-techniques.md": "# 内容填充技巧白名单\n\n> 内容填充阶段专用规则。content-filler 读取本文件后，应完整应用全部规则。\n>\n> 这里只收会影响叙事大方向的技巧：场面搭建、信息组织、动作链、情绪触发、任务道具化、调查流程、战斗逻辑、机制呈现。\n>\n> 不收句式润色、段落节奏、反 AI 腔、最终正文表达等正文润色规则。\n\n---\n\n## 生效边界\n\n- 内容填充稿仍是扩展事实稿/场面填充稿，不是最终正文。\n- 必须严格执行章纲画面顺序，不新增、不删除、不提前、不延后、不合并关键画面。\n- 如规则与章纲事实冲突，以章纲为准，并把问题写入事件修改建议。\n\n---\n\n## 条目列表\n",
 }
 
 

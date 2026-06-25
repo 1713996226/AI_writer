@@ -20,6 +20,7 @@ description: 内容填充 SOP——从章纲生成可审计内容填充稿，并
 - `settings/writing-style.md`
 - `settings/genre-setting.md`
 - `.agent/revision-notes/vol-{N}-ch-{M}.md`（如存在）
+- `.claude/memory/content-fill-techniques.md`（如存在；读取后完整应用全部规则）
 - `settings/numeric-ledger.md`（如本章涉及 P0/P1 数值）
 
 按需读取：
@@ -31,6 +32,10 @@ description: 内容填充 SOP——从章纲生成可审计内容填充稿，并
 - 前 1-3 章内容填充稿或正文摘要，用于衔接
 - `.claude/memory/chapter-memory.md`
 - `.claude/memory/volume-memory.md`
+
+禁止读取：
+
+- `.claude/memory/polish-techniques.md`。内容填充阶段只读取 `content-fill-techniques.md` 作为精修派生规则入口；`polish-techniques.md` 只供正文生成、polish prompt 和润色阶段完整使用。
 
 ## 输出
 
@@ -45,8 +50,9 @@ description: 内容填充 SOP——从章纲生成可审计内容填充稿，并
 1. 本章元信息：卷号、章号、标题、视角、题材、预计篇幅区间。
 2. 章纲事实源：本章功能/目的、场景、画面、关键台词、信息差、情绪转折、数值。
 3. 内容填充规则：使用画面序列；生成扩展事实稿/场面填充稿；补足动作过程、因果连接、角色反应、状态变化、信息变化；不提前润色成正文；只展开，不改写；发现问题写建议，不执行建议。
-4. 画面编号规则：按 `S{场景号}-P{画面号}` 编号；若历史章纲仍用旧 `事件` 模块，先在建议文件提示旧格式，不自行改名。
-5. 建议文件规则：新增/提前/延后/合并/删除建议必须单独写入 reviews。
+4. 内容填充技巧白名单：若 `.claude/memory/content-fill-techniques.md` 存在，必须把其中全部规则写入 content prompt 的执行约束；这些规则只影响场面搭建、信息组织、动作链、情绪触发、任务道具化、调查流程、战斗逻辑和机制呈现，不允许提前执行正文润色。
+5. 画面编号规则：按 `S{场景号}-P{画面号}` 编号；若历史章纲仍用旧 `事件` 模块，先在建议文件提示旧格式，不自行改名。
+6. 建议文件规则：新增/提前/延后/合并/删除建议必须单独写入 reviews。
 
 ## 内容填充稿格式
 
@@ -167,5 +173,14 @@ description: 内容填充 SOP——从章纲生成可审计内容填充稿，并
 - 内容填充稿是后续正文的唯一事实源。
 - 事件建议文件不是事实源。
 - 事件建议默认不生效。
+- `content-fill-techniques.md` 是内容填充阶段唯一的精修派生规则入口；如果存在，必须完整应用其中所有规则。
+- `polish-techniques.md` 不得在内容填充阶段直接读取或整包共享。
 - 默认使用画面序列；默认保持章纲画面顺序；默认把内容填充稿写成扩展事实稿/场面填充稿，不写成正文润色稿。
 - 如章纲有严重问题，不在内容填充稿中擅自修正；写建议并请求作者确认是否退回章纲。
+
+## 终端摘要
+
+终端只输出短摘要，并必须说明：
+
+- `.claude/memory/content-fill-techniques.md` 是已读取、未找到，还是被作者明确要求跳过。
+- 内容填充稿是否保持为扩展事实稿，没有写成正文润色稿。

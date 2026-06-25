@@ -2,14 +2,18 @@
 
 ## 用户精修学习的候选来源规则
 
-归档 diff 可以生成“用户精修学习候选”，但不得自动写入长期记忆。
+归档人工精修学习不属于 revision-notes 的“候选 -> 作者确认 -> 转正”流程。作者已经人工修改并归档的最终正文是已确认事实；只要存在可比较来源，updater 必须自动学习并写入 `.claude/memory/polish-techniques.md`。
 
 - updater 先读取 order 中显式指定的采用来源；若未指定，则比较同章多个候选稿与最终归档稿的相似度，自动推断人工精修基线。
-- 自动推断阈值：最高相似度至少 75%，且领先第二名至少 5 个百分点；否则必须询问作者确认采用基线。
-- `采用基线 -> final_archive` 产生 `用户精修学习候选`。
-- `未润色正文 -> final_archive` 产生 `最终成稿偏好候选`。
-- `ai-polish-baseline -> final_archive` 只作为可选的 `AI 润色修正候选`，不能覆盖采用基线推断。
-- 所有候选必须先进入归档报告；只有作者明确确认的条目才能进入 `.claude/memory/writing-memory.md`、`.claude/knowledge/anti-ai.md` 或 `.claude/knowledge/writer-style.md`。
+- 自动推断阈值：最高相似度至少 75%，且领先第二名至少 5 个百分点；否则必须询问作者确认采用基线。这里的确认只用于确定比较来源，不用于确认是否学习。
+- `采用基线 -> final_archive` 产生 `人工精修机器润色稿技巧` 或 `人工精修正文草稿技巧`。
+- `contents -> final_archive` 产生 `内容填充稿转正文技巧`。
+- `未润色正文 -> final_archive` 可产生 `最终成稿偏好`。
+- `ai-polish-baseline -> final_archive` 只作为可选补充，不能覆盖采用基线推断。
+- 学习摘要必须写入归档报告；可复用技巧必须自动追加到 `.claude/memory/polish-techniques.md`。
+- `.claude/memory/polish-techniques.md` 是人工精修技巧专用长期记忆入口。重复出现且极少被违背的条目，可在后续整理时晋升到 `.claude/knowledge/anti-ai.md` 或 `.claude/knowledge/writer-style.md`；晋升才需要作者确认。
+- `.claude/memory/content-fill-techniques.md` 是内容填充阶段专用白名单。content-filler 读取后完整应用其中所有规则，但不得直接读取 `polish-techniques.md`。
+- 从 `polish-techniques.md` 到 `content-fill-techniques.md` 必须是筛选复制/提炼：只有会影响叙事大方向的规则，经作者确认后才进入内容填充白名单。
 
 > 写作记忆系统：`memory/` 下为动态记忆（按阶段分 4 个文件），`knowledge/` 下为永久记忆（晋升后的高频条目）。每个条目记录作者在写作过程中提供的正反反馈，供后续流程参考。
 >
@@ -25,7 +29,9 @@
 │   ├── volume-memory.md             # 卷纲环节记忆
 │   ├── chapter-memory.md            # 章纲环节记忆
 │   ├── prompt-memory.md             # 提示词环节记忆
-│   └── writing-memory.md            # 正文写作环节记忆
+│   ├── writing-memory.md            # 正文写作环节记忆
+│   ├── polish-techniques.md         # 归档人工精修学习总池
+│   └── content-fill-techniques.md   # 内容填充阶段专用白名单
 │
 └── knowledge/
     └── permanent-memory.md          # 永久记忆（从 memory/ 晋升的高频条目）
@@ -95,7 +101,9 @@ permanent-memory.md 条目 ──连 3 次 sweep 未使用──→ 标记待移
 2. 作者直接下命令添加永久修改意见。
 3. 清理章节临时修改意见时，作者选择某些条目转正。
 
-用户精修学习属于“清理章节临时修改意见”的扩展入口：updater 可在归档时比较选定的 `drafts/vol-{N}-ch-{M}.md` / `drafts/vol-{N}-ch-{M}-{mode}.md` 候选稿与最终归档正文，生成“用户精修学习候选”。候选必须先进入归档报告并由作者确认；只有确认后的条目才能写入 `.claude/memory/writing-memory.md`、`.claude/knowledge/anti-ai.md` 或 `.claude/knowledge/writer-style.md`。未确认候选不得自动转正。
+归档人工精修学习不属于“清理章节临时修改意见”的确认流程。updater 可在归档时比较选定的 `drafts/vol-{N}-ch-{M}.md` / `drafts/vol-{N}-ch-{M}-{mode}.md` 候选稿、`contents/vol-{N}-ch-{M}-content.md` 与最终归档正文，自动提取作者实际采用的精修技巧，并写入 `.claude/memory/polish-techniques.md`。这些条目应记录来源章节、比较文件和技巧分类。后续只有当某些技巧多次出现、极少被违背，并准备晋升到 `.claude/knowledge/anti-ai.md` 或 `.claude/knowledge/writer-style.md` 时，才需要作者确认。
+
+如果归档学习发现某条技巧适合内容填充阶段，例如场面搭建、信息组织、动作链、情绪触发、任务道具化、调查流程、战斗逻辑、机制呈现，updater 只能在归档报告中列为 `建议进入 content-fill-techniques.md 的候选规则`。只有作者确认后，才能把该规则复制/提炼到 `.claude/memory/content-fill-techniques.md`。后续多章验证稳定后，可再由作者确认晋升到 `.claude/knowledge/content-fill-style.md`。
 
 ### 4.1 晋升条件（memory → permanent）
 

@@ -8,6 +8,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL%203.0-blue?style=flat-square" alt="GPL 3.0"></a>
 </p>
 
+<p align="center">
+  <img src="./assets/hero-overview.png" alt="AI-writer-helper 总览" width="900">
+</p>
+
 AI-writer-helper 是一套给 AI 编码助手使用的小说创作工作流系统。它不是“输入一句话自动吐完整小说”的工具，而是把长篇连载拆成可审计、可回滚、可持续维护的多阶段生产流程：设定、卷纲、章纲、内容填充、正文审计稿、润色候选、读者评审、归档更新。
 
 本项目基于 [`modoojunko/awesome-novel-skill`](https://github.com/modoojunko/awesome-novel-skill) 修改，并结合长篇连载项目的实战反馈重新整理。发布形态上，AI-writer-helper 作为独立仓库在 [1713996226/AI_writer](https://github.com/1713996226/AI_writer) 维护，不隶属于原仓库。它重点解决 200 万字级别项目中常见的设定膨胀、上下文污染、事件漂移、数值冲突、修稿意见遗失和正文不可审计等问题。
@@ -50,6 +54,8 @@ AI-writer-helper 是一套给 AI 编码助手使用的小说创作工作流系�
 -> reader 评审
 -> updater 归档与设定更新
 ```
+
+![AI-writer-helper 工作流](./assets/workflow-overview.svg)
 
 这条链路牺牲了一部分速度，换来更强的可控性。AI 在正文阶段不能随意改事件顺序、补新剧情或偷换因果；结构性建议会先进入建议文件，经过作者确认后再生效。
 
@@ -217,6 +223,8 @@ chapters/nodes/vol-{N}-node-{K}.md
 
 改动：大型设定库不再要求 agent 全量读取。`setting_search.py` 先按文件名、frontmatter aliases、标题和标题 aliases 定位相关设定，再让 agent 读取命中的文件或标题块。`setting_lint.py` 负责检查角色和世界观设定的结构完整性。
 
+![设定检索机制](./assets/setting-search-model.svg)
+
 意义和好处：这能控制设定 token 膨胀，避免把整个世界观库塞进上下文。agent 读取更少、更准，长篇写到几十章后仍能通过本地工具找回设定，而不是靠模型记忆硬撑。
 
 ### 9. 拆分世界观设定并分层管理角色
@@ -259,7 +267,7 @@ python tools/format_archive_prose.py md-to-docx <final_archive> --force
 
 改动：归档学习不再要求作者每次手动说明“最终稿是从哪个机器润色版本开始改的”。当 order 中没有显式指定候选时，updater 会比较同章草稿、`anti-ai`、`light`、`two-agent` 等候选稿与最终归档稿的相似度。只有最高相似度至少 75%，且领先第二名至少 5 个百分点时，才自动选为采用基线；否则询问作者确认。
 
-意义和好处：系统能把 `采用基线 -> final_archive` 记录为用户精修学习候选，把 `未润色正文 -> final_archive` 单独记录为最终成稿偏好候选，避免把“用户修正 AI 润色”和“整体成稿偏好”混为一类。所有候选先写入 `reviews/archive/vol-{N}-ch-{M}-archive-report.md`，只有作者确认后才进入长期记忆或知识库。
+意义和好处：系统能把 `采用基线 -> final_archive` 记录为人工精修来源，把 `未润色正文 -> final_archive` 或 `contents -> final_archive` 单独记录为最终成稿偏好/内容填充稿转正文技巧，避免把“用户修正 AI 润色”和“整体成稿偏好”混为一类。只要采用基线可判断，归档人工精修学习会自动写入 `.claude/memory/polish-techniques.md`；作者确认只用于“无法判断采用基线”或后续把高频规则晋升到 `.claude/knowledge/anti-ai.md` / `.claude/knowledge/writer-style.md`。
 
 ### 14. 角色持有物追踪
 
@@ -278,6 +286,18 @@ python tools/format_archive_prose.py md-to-docx <final_archive> --force
 `polish-techniques.md` 专门记录从真实归档正文中学到的可复用精修技巧，例如句式节奏、对话口语化、段落拆分、动作替代解释、内容填充稿转正文的方法等。它不同于 `.agent/revision-notes/`：revision notes 是作者提出的临时修改意见，默认只对当前章生效；polish techniques 是从最终成稿反推出来的长期风格记忆。
 
 确认制只用于作者提出的修改建议、审稿意见或临时 revision notes 是否晋升为长期规则；作者直接精修并归档的正文不再要求二次确认后才学习。归档报告会记录学习来源、比较文件和写入的技巧条目，方便后续回溯。
+
+自动学习的基本链路是：
+
+```text
+选定 drafts 候选 / 自动推断采用基线
+-> 对比 archives/vol-{N}-ch-{M}.md
+-> 提取可复用精修技巧
+-> 写入 .claude/memory/polish-techniques.md
+-> 在 reviews/archive/vol-{N}-ch-{M}-archive-report.md 记录学习摘要
+```
+
+如果某些技巧会影响内容填充阶段的叙事大方向，updater 只会在归档报告中列为 `建议进入 content-fill-techniques.md 的候选规则`，不会自动写入内容填充白名单。作者确认后，才会从 `polish-techniques.md` 复制或提炼到 `content-fill-techniques.md`。
 
 意义和好处：系统能把作者真实改稿习惯沉淀为长期润色经验，而不是只依赖一次性的 prompt 或人工口头说明。后续 writer、prompt-crafter 和 style-polisher 可以读取该文件，让正文转写与润色逐步贴近作者偏好。
 
@@ -298,7 +318,30 @@ settings/writing-style.md
 
 意义和好处：关键润色规则不再依赖 agent 文件是否被同时读取。无论用户通过 `@style-polisher`、`@novel-agent`，还是直接触发 light-polish skill，作者长期精修技巧都能进入润色上下文。
 
-### 17. prompt 与 review 分类管理
+### 17. 内容填充技巧白名单
+
+改动：内容填充阶段新增专用白名单：
+
+```text
+.claude/memory/content-fill-techniques.md
+```
+
+`content-filler` 和 `skills/content-fill.md` 在内容填充时只读取这个白名单，并在读取后完整应用其中所有规则。该文件只收会影响叙事大方向的技巧，例如场面搭建、信息组织、动作链、情绪触发、任务道具化、调查流程、战斗逻辑、机制呈现。
+
+`content-filler` 不直接读取 `.claude/memory/polish-techniques.md`。`polish-techniques.md` 仍是归档人工精修学习总池，供 writer、prompt-crafter 的 polish prompt、style-polisher 和 light-polish 完整读取。只有经作者确认、适合前置到内容填充阶段的规则，才会从 `polish-techniques.md` 复制或提炼进 `content-fill-techniques.md`。
+
+两条记忆通道的边界是：
+
+| 文件 | 读取阶段 | 用途 |
+| --- | --- | --- |
+| `.claude/memory/polish-techniques.md` | writer、polish prompt、style-polisher、light-polish | 完整读取归档人工精修总池，用于正文转写、润色、去 AI 腔、句式节奏和最终表达 |
+| `.claude/memory/content-fill-techniques.md` | content-filler、content prompt | 完整读取内容填充白名单，用于场面搭建、信息组织、动作链、情绪触发、任务道具化、调查流程、战斗逻辑、机制呈现 |
+
+`content-fill-techniques.md` 是试运行白名单；多章验证稳定后，可由作者确认晋升到 `.claude/knowledge/content-fill-style.md`。
+
+意义和好处：系统可以在内容填充阶段提前吸收“叙事大方向”经验，但不会把句式润色、段落节奏、反 AI 腔等正文表达规则提前塞进内容填充稿，避免破坏扩展事实稿的职责边界。
+
+### 18. prompt 与 review 分类管理
 
 改动：`prompts/` 与 `reviews/` 不再把所有 Markdown 文件平铺在根目录，而是按流程分类管理：
 
@@ -324,7 +367,7 @@ reviews/vol-{N}-ch-{M}-outline-review.md
 
 意义和好处：长篇连载会快速积累大量 prompt、审稿报告、归档报告和专项审计文件。分类后目录更稳定，agent 的读写边界也更清楚，便于回归测试、Git diff 和人工查找。
 
-### 18. 缺 prompt 时自动补生成前置产物
+### 19. 缺 prompt 时自动补生成前置产物
 
 改动：`novel-agent` 在调度内容填充或正文生成时，会先检查对应 prompt 是否存在且非空。
 
@@ -334,7 +377,7 @@ reviews/vol-{N}-ch-{M}-outline-review.md
 
 意义和好处：作者不需要每次手动检查 prompt 是否齐全，系统会自动补齐必要前置产物；同时不会在缺少内容填充稿时直接从章纲跳到正文，保持审计链路完整。
 
-### 19. DOCX 回流作为手动候选入口
+### 20. DOCX 回流作为手动候选入口
 
 改动：`tools/format_archive_prose.py` 除了归档时的 Markdown 到 DOCX，还保留了手动 DOCX 回流能力：
 
@@ -499,6 +542,8 @@ python tools/init.py <your-novel-project-path>
     ├── agents/                      # 项目内 agent 定义
     ├── knowledge/                   # 格式规范、场景技法、永久记忆
     └── memory/                      # 动态写作记忆
+        ├── polish-techniques.md     # 归档人工精修学习总池
+        └── content-fill-techniques.md # 内容填充阶段技巧白名单
 ```
 
 所有核心产物都是 Markdown 文件，可以手动查看、编辑、提交 Git。

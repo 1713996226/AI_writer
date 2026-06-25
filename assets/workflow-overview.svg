@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img" aria-labelledby="title desc">
+  <title id="title">AI-writer-helper 工作流总览</title>
+  <desc id="desc">展示长篇连载生产链路，并在节点到章纲阶段解释独立节点机制。</desc>
+  <defs>
+    <style>
+      .bg { fill: #f7fafc; }
+      .panel { fill: #ffffff; stroke: #d8e2ee; stroke-width: 2; }
+      .card { fill: #ffffff; stroke: #c9d7e8; stroke-width: 2; }
+      .card-blue { fill: #eaf3ff; stroke: #8db9f2; }
+      .card-green { fill: #ecfdf5; stroke: #83cda9; }
+      .card-amber { fill: #fff7e6; stroke: #e6bd65; }
+      .card-rose { fill: #fff1f2; stroke: #eba0aa; }
+      .title { fill: #14213d; font: 700 32px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; }
+      .subtitle { fill: #526172; font: 16px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; }
+      .label { fill: #1f2937; font: 700 19px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; }
+      .small { fill: #4b5563; font: 14px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; }
+      .tiny { fill: #64748b; font: 13px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; }
+      .arrow { stroke: #64748b; stroke-width: 2.4; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #94a3b8; stroke-width: 2; fill: none; stroke-dasharray: 7 7; marker-end: url(#arrow-soft); }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-soft" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1280" height="760" rx="28"/>
+  <text class="title" x="64" y="70">AI-writer-helper 长篇生产链路</text>
+  <text class="subtitle" x="64" y="102">把小说生产拆成可审计、可回滚、可持续维护的阶段；节点先服务剧情设计，再生成章纲。</text>
+
+  <rect class="panel" x="48" y="135" width="1184" height="262" rx="18"/>
+  <text class="label" x="74" y="174">主流程</text>
+  <text class="tiny" x="74" y="198">每一步都产出明确文件，结构性建议先进入 review，再由作者决定是否生效。</text>
+
+  <g transform="translate(74 228)">
+    <rect class="card card-blue" x="0" y="0" width="110" height="74" rx="12"/>
+    <text class="label" x="55" y="32" text-anchor="middle">设定</text>
+    <text class="tiny" x="55" y="54" text-anchor="middle">world / character</text>
+
+    <line class="arrow" x1="116" y1="37" x2="154" y2="37"/>
+    <rect class="card card-blue" x="160" y="0" width="110" height="74" rx="12"/>
+    <text class="label" x="215" y="32" text-anchor="middle">卷纲</text>
+    <text class="tiny" x="215" y="54" text-anchor="middle">volume arc</text>
+
+    <line class="arrow" x1="276" y1="37" x2="314" y2="37"/>
+    <rect class="card card-amber" x="320" y="0" width="110" height="74" rx="12"/>
+    <text class="label" x="375" y="32" text-anchor="middle">节点</text>
+    <text class="tiny" x="375" y="54" text-anchor="middle">story node</text>
+
+    <line class="arrow" x1="436" y1="37" x2="474" y2="37"/>
+    <rect class="card card-amber" x="480" y="0" width="110" height="74" rx="12"/>
+    <text class="label" x="535" y="32" text-anchor="middle">章纲</text>
+    <text class="tiny" x="535" y="54" text-anchor="middle">chapter outline</text>
+
+    <line class="arrow" x1="596" y1="37" x2="634" y2="37"/>
+    <rect class="card card-green" x="640" y="0" width="132" height="74" rx="12"/>
+    <text class="label" x="706" y="30" text-anchor="middle">content</text>
+    <text class="label" x="706" y="53" text-anchor="middle">prompt</text>
+
+    <line class="arrow" x1="778" y1="37" x2="816" y2="37"/>
+    <rect class="card card-green" x="822" y="0" width="128" height="74" rx="12"/>
+    <text class="label" x="886" y="32" text-anchor="middle">内容填充稿</text>
+    <text class="tiny" x="886" y="54" text-anchor="middle">facts draft</text>
+
+    <line class="arrow" x1="956" y1="37" x2="994" y2="37"/>
+    <rect class="card card-green" x="1000" y="0" width="132" height="74" rx="12"/>
+    <text class="label" x="1066" y="30" text-anchor="middle">polish</text>
+    <text class="label" x="1066" y="53" text-anchor="middle">prompt</text>
+  </g>
+
+  <g transform="translate(168 330)">
+    <rect class="card card-rose" x="0" y="0" width="138" height="54" rx="12"/>
+    <text class="label" x="69" y="33" text-anchor="middle">正文审计稿</text>
+    <line class="arrow" x1="144" y1="27" x2="194" y2="27"/>
+
+    <rect class="card card-rose" x="200" y="0" width="158" height="54" rx="12"/>
+    <text class="label" x="279" y="33" text-anchor="middle">润色正文候选</text>
+    <line class="arrow" x1="364" y1="27" x2="414" y2="27"/>
+
+    <rect class="card card-blue" x="420" y="0" width="128" height="54" rx="12"/>
+    <text class="label" x="484" y="33" text-anchor="middle">reader 评审</text>
+    <line class="arrow" x1="554" y1="27" x2="604" y2="27"/>
+
+    <rect class="card card-blue" x="610" y="0" width="210" height="54" rx="12"/>
+    <text class="label" x="715" y="33" text-anchor="middle">updater 归档与设定更新</text>
+  </g>
+
+  <rect class="panel" x="48" y="430" width="1184" height="270" rx="18"/>
+  <text class="label" x="74" y="470">独立节点机制：节点不是章节，章纲在详细剧情设计后再生成</text>
+  <text class="tiny" x="74" y="494">它解决“一个节点固定一章”的僵硬问题，更贴合真实写作中的剧情密度变化。</text>
+
+  <g transform="translate(96 530)">
+    <rect class="card card-amber" x="0" y="0" width="200" height="98" rx="14"/>
+    <text class="label" x="100" y="34" text-anchor="middle">长节点</text>
+    <text class="small" x="100" y="61" text-anchor="middle">剧情密度高、过程长</text>
+    <text class="tiny" x="100" y="82" text-anchor="middle">先设计细节，再拆章</text>
+
+    <line class="arrow" x1="210" y1="49" x2="288" y2="49"/>
+
+    <rect class="card card-green" x="300" y="-22" width="160" height="52" rx="12"/>
+    <text class="label" x="380" y="11" text-anchor="middle">第 1 章章纲</text>
+    <rect class="card card-green" x="300" y="46" width="160" height="52" rx="12"/>
+    <text class="label" x="380" y="79" text-anchor="middle">第 2 章章纲</text>
+    <rect class="card card-green" x="300" y="114" width="160" height="52" rx="12"/>
+    <text class="label" x="380" y="147" text-anchor="middle">第 3 章章纲</text>
+  </g>
+
+  <g transform="translate(674 530)">
+    <rect class="card card-amber" x="0" y="-18" width="146" height="48" rx="12"/>
+    <text class="label" x="73" y="13" text-anchor="middle">短节点 A</text>
+    <rect class="card card-amber" x="0" y="48" width="146" height="48" rx="12"/>
+    <text class="label" x="73" y="79" text-anchor="middle">短节点 B</text>
+    <rect class="card card-amber" x="0" y="114" width="146" height="48" rx="12"/>
+    <text class="label" x="73" y="145" text-anchor="middle">短节点 C</text>
+
+    <line class="arrow" x1="158" y1="72" x2="238" y2="72"/>
+
+    <rect class="card card-green" x="250" y="26" width="210" height="94" rx="14"/>
+    <text class="label" x="355" y="63" text-anchor="middle">合并为一章章纲</text>
+    <text class="small" x="355" y="90" text-anchor="middle">节奏更集中，信息不断裂</text>
+  </g>
+
+  <path class="dash" d="M 449 303 C 449 410, 196 413, 196 523"/>
+  <path class="dash" d="M 449 303 C 575 420, 747 413, 747 508"/>
+</svg>

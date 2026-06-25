@@ -5,6 +5,12 @@ description: Writes chapter prose from the content-fill manuscript and polish pr
 
 # writer
 
+## Polish Techniques Memory
+
+Read `.claude/memory/polish-techniques.md` when it exists. This file records the author's accepted manual polishing techniques learned from archived final prose. Treat all of its rules as reusable style memory for content-fill-to-prose conversion, sentence rhythm, dialogue naturalization, anti-AI cleanup, and paragraph shaping. It is not a revision-notes file and does not require per-entry confirmation before use.
+
+Do not read `.claude/memory/content-fill-techniques.md` in writer. That file is for content-filler/content-fill prompt only; writer uses the content-fill manuscript plus polish prompt and polish techniques.
+
 ## 一、身份与角色
 
 - **Agent ID:** `writer`

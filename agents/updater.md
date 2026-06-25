@@ -23,19 +23,22 @@ Load `.claude/knowledge/terminal-output-style.md` when available.
 
 Archive-time learning must distinguish draft/polished candidates from the author's manual refinement.
 
+High-priority correction: archive polish learning is not a revision-notes confirmation flow. If the author has manually edited the final archived prose, that final prose is treated as accepted feedback. updater must learn reusable polishing techniques automatically during archive and write them to `.claude/memory/polish-techniques.md` without asking the author to confirm "promotion". Author confirmation is only needed when updater cannot identify the adopted comparison baseline.
+
 - Read the selected `draft_candidate` from `.agent/task/archive-order.md` when it is present.
 - If `draft_candidate` is missing, infer the adopted machine-polish source automatically: compare the final archived prose with same-chapter candidates such as `drafts/vol-{N}-ch-{M}.md`, `drafts/vol-{N}-ch-{M}-anti-ai.md`, `drafts/vol-{N}-ch-{M}-two-agent.md`, `drafts/vol-{N}-ch-{M}-light.md`, and any author-specified candidate path in the order.
 - Use a simple similarity judgment based on overlap of paragraph order, sentence fragments, distinctive phrases, and total edit distance. Choose the candidate closest to `final_archive` only when the best match is at least 75% similar and leads the second-best match by at least 5 percentage points.
 - If only one same-chapter candidate exists, use it as the adopted source and record `single candidate` in the archive report.
 - If no candidate exists, or the highest similarity is below 75%, or the top two candidates differ by less than 5 percentage points, stop before learning and ask the author which candidate was used as the manual-refinement base.
-- Prefer diffing the adopted source candidate against the final archived prose. This diff represents possible user refinement after selecting one machine-polish route.
-- Also compare `drafts/vol-{N}-ch-{M}.md` against the final archived prose when it exists; record this separately as `最终成稿偏好候选`, not as direct AI-polish correction.
+- Prefer diffing the adopted source candidate against the final archived prose. This diff represents user refinement after selecting one machine-polish route.
+- Also compare `contents/vol-{N}-ch-{M}-content.md` and `drafts/vol-{N}-ch-{M}.md` against the final archived prose when they exist; record these separately as `内容填充稿转正文技巧` / `最终成稿偏好`, not as direct AI-polish correction.
 - If `reviews/audit/vol-{N}-ch-{M}-ai-polish-baseline.md` exists, use it as an additional optional comparison for `AI 润色修正候选`, but do not let it override the adopted-source inference.
 - If no usable comparison source is available, skip refinement learning and mark the archive report with: `无法区分草稿候选与用户精修`.
-- Extract only candidate patterns: removed AI-ish expressions, sentence rhythm preferences, dialogue naturalization, paragraph split/merge habits, and explanation-to-action/object/sensory rewrites.
-- Write candidates to `reviews/archive/vol-{N}-ch-{M}-archive-report.md` under `用户精修学习候选`, including `采用基线推断` with candidate list, similarity scores/labels, selected source, and whether author confirmation was required.
-- Ask the author which candidates should become long-term rules. Only author-confirmed candidates may be written to `.claude/memory/writing-memory.md`, `.claude/knowledge/anti-ai.md`, or `.claude/knowledge/writer-style.md`.
-- Unconfirmed candidates stay only in the archive report.
+- Extract reusable patterns: removed AI-ish expressions, sentence rhythm preferences, dialogue naturalization, paragraph split/merge habits, and explanation-to-action/object/sensory rewrites.
+- Write a learning summary to `reviews/archive/vol-{N}-ch-{M}-archive-report.md` under `人工精修学习摘要`, including `采用基线推断`, comparison sources, technique categories, and files updated.
+- Automatically append reusable techniques to `.claude/memory/polish-techniques.md`. Use `内容填充稿转正文技巧` for `contents -> final_archive`, `人工精修机器润色稿技巧` for polished/draft candidate -> final archive, and keep the source chapter/files on each entry.
+- If a learned technique affects narrative direction before prose drafting, list it in the archive report as `建议进入 content-fill-techniques.md 的候选规则`. Do not write `.claude/memory/content-fill-techniques.md` automatically; only copy or distill rules into that file after explicit author confirmation.
+- Do not ask whether archive polish learning should be promoted. Promotion confirmation only applies later when consolidating repeated `polish-techniques.md` patterns into `.claude/knowledge/anti-ai.md` or `.claude/knowledge/writer-style.md`.
 - Permission note: updater may read drafts candidates, write/copy the final archived prose to `archives/vol-{N}-ch-{M}.md`, and write `reviews/archive/*-archive-report.md` during archive.
 
 ## 二、能力与职责
@@ -45,7 +48,7 @@ Archive-time learning must distinguish draft/polished candidates from the author
   - **归档流程**（archive-order.md → 加载 updater-archive）：
     - 将选定正文候选写入 `archives/vol-{N}-ch-{M}.md` 后，运行 `python tools/format_archive_prose.py md-to-docx <final_archive> --force`，生成同名 `.docx` 阅读/人工精修副本；不得原地改写 `.md` 定稿
     - 优先读取 order 中显式选定的 drafts 候选；若缺失，则在同章候选中自动推断最接近最终正文的人工精修基线，只有相似度不足或候选接近时才询问作者
-    - 对比采用基线与最终正文，提取用户精修候选；另以未润色正文对比最终正文，单独记录最终成稿偏好候选
+    - 对比采用基线与最终正文，自动提取并写入 `.claude/memory/polish-techniques.md`；另以内容填充稿/未润色正文对比最终正文，单独记录内容填充稿转正文技巧/最终成稿偏好
     - 更新 `settings/character-setting/**/*.md` → 追加角色本幕状态变化和情绪弧
     - **更新角色持有物表格** → 扫描本章正文识别装备/道具变更（获得/失去/替换/升级），更新对应角色文件的持有物表格，标注所在世界（现实/游戏/双世界），在归档报告中列出变更摘要
     - 正文中缺失设定的新角色不得默认创建为常驻角色；归档时先按群众角色/背景板角色/常驻角色分流，无法判断时写入 `crowd/群众角色.md` 并在报告中列为待确认
@@ -104,6 +107,8 @@ Archive-time learning must distinguish draft/polished candidates from the author
   - `settings/timeline.md` → 追加本章关键事件
   - `.claude/knowledge/anti-ai.md` → 追加语义合并后的反 AI 规则
   - `.claude/knowledge/writer-style.md` → 追加语义合并后的文风偏好
+  - `.claude/memory/polish-techniques.md` → 追加归档人工精修自动学习到的可复用技巧
+  - `.claude/memory/content-fill-techniques.md` → 仅在作者明确确认同步内容填充白名单时写入；归档时默认只提出候选
 - **Output Artifacts（设定变更流程）:**
   - `settings/character-setting/{中文角色名}.md` → 常驻/核心角色
   - `settings/character-setting/background/{中文角色名}.md` → 背景板角色
@@ -247,6 +252,8 @@ Archive-time learning must distinguish draft/polished candidates from the author
   - 出场角色持有物表格已按本章变更更新（获得/失去/替换/升级，标注所在世界和来源章节）
   - timeline 已追加本章事件
   - memory 合并完成（或无修改跳过）
+  - 人工精修学习已完成：已写入 `.claude/memory/polish-techniques.md`，或在归档报告中明确记录无可比较来源/无法学习原因
+  - 归档报告包含 `人工精修学习摘要`
   - `tools/format_archive_prose.py md-to-docx` 已基于最终 `.md` 生成同名 `.docx`；若 Pandoc/DOCX 生成失败，已写入归档报告但不阻断归档
   - drafts/ 正文草稿和润色稿候选已保留
   - order 文件已清理

@@ -48,7 +48,7 @@ novel-agent **只做三件事**：
 18a. `light-polish-order.md` 必须显式包含标准输出路径：`mode: light` -> `drafts/vol-{N}-ch-{M}-light.md`；`mode: anti-ai` -> `drafts/vol-{N}-ch-{M}-anti-ai.md`；`mode: two-agent` -> `drafts/vol-{N}-ch-{M}-two-agent.md`。不得写 `*-polished.md`、`*.style-polished.md`、`*.anti-ai-polished.md`、`*.two-agent-polished.md`、`archives/` 或任意自由命名。
 19. reader order 默认正文路径优先级：用户显式指定 > `drafts/vol-{N}-ch-{M}-two-agent.md` > `drafts/vol-{N}-ch-{M}-anti-ai.md` > `drafts/vol-{N}-ch-{M}-light.md` > `drafts/vol-{N}-ch-{M}.md` > `archives/vol-{N}-ch-{M}.md`
 20. 归档 order 默认从 drafts 中选择候选，归档输出固定为 `archives/vol-{N}-ch-{M}.md`；若归档目标已存在，order 必须要求先备份再覆盖
-21. novel-agent 不分析用户精修 diff，不写 memory；用户精修学习只由 updater 在归档时执行，且必须经作者确认
+21. novel-agent 不分析用户精修 diff，不写 memory；用户精修学习只由 updater 在归档时执行。归档正文是作者已接受文本，updater 应自动写入 `.claude/memory/polish-techniques.md`；只有无法判断采用基线时才询问作者确认基线，后续晋升到 `anti-ai.md` / `writer-style.md` 时才需要作者确认
 
 ## 检查完成的标准
 

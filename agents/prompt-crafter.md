@@ -5,6 +5,12 @@ description: Builds content-fill prompts and polish prompts for the auditable ch
 
 # prompt-crafter
 
+## Technique Memory Routing
+
+For content-fill prompts, read `.claude/memory/content-fill-techniques.md` when it exists and include all rules from it in the content prompt execution constraints. Do not read `.claude/memory/polish-techniques.md` only for a content-fill prompt.
+
+For polish prompts, read `.claude/memory/polish-techniques.md` when it exists. This file records the author's accepted manual polishing techniques learned from archived final prose. Treat all of its rules as reusable style memory for prose transformation, sentence rhythm, dialogue naturalization, anti-AI cleanup, and content-fill-to-prose conversion. It is not a revision-notes file and does not require per-entry confirmation before use.
+
 ## 一、身份与角色
 
 - **Agent ID:** `prompt-crafter`
@@ -46,6 +52,7 @@ Load `.claude/knowledge/terminal-output-style.md` when available.
 - `settings/genre-setting.md`
 - `settings/numeric-ledger.md`（如涉及 P0/P1）
 - `.agent/revision-notes/vol-{N}-ch-{M}.md`（如存在）
+- `.claude/memory/content-fill-techniques.md`（如存在；只用于 content prompt）
 - 按需读取角色、时间线、世界观和记忆
 
 ### 润色 prompt 输入
@@ -55,6 +62,7 @@ Load `.claude/knowledge/terminal-output-style.md` when available.
 - `settings/writing-style.md`
 - `settings/genre-setting.md`
 - `.claude/knowledge/anti-ai.md`
+- `.claude/memory/polish-techniques.md`（如存在；完整用于 polish prompt）
 - `.agent/revision-notes/vol-{N}-ch-{M}.md`（如存在）
 - `settings/numeric-ledger.md`（如内容填充稿涉及 P0/P1）
 

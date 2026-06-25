@@ -1,5 +1,20 @@
 # updater-archive-sop
 
+## 人工精修自动学习（高优先级纠偏）
+
+归档人工精修学习不走 revision-notes 的“候选 -> 作者确认 -> 转正”流程。作者已经手工修改并归档的最终正文视为已接受反馈，updater 必须在归档时自动学习可复用润色技巧。
+
+执行要求：
+
+- 只要存在可比较来源和最终归档正文，就必须执行学习；不能静默跳过。
+- 若能确定采用基线，直接比较 `采用基线 -> final_archive` 并学习；只有无法判断采用基线时才询问作者确认基线。
+- 若存在 `contents/vol-{N}-ch-{M}-content.md`，同时比较 `contents -> final_archive`，归类为 `内容填充稿转正文技巧`。
+- 若采用基线来自 `drafts/*polished*`、`drafts/*anti-ai*`、`archives/*polished*` 或其它机器润色候选，归类为 `人工精修机器润色稿技巧`。
+- 学习结果自动追加到 `.claude/memory/polish-techniques.md`，每条必须记录章节、比较文件、技巧类别和可复用结论。
+- 若某条技巧会影响内容填充阶段的叙事大方向，在归档报告中列为 `建议进入 content-fill-techniques.md 的候选规则`；不得自动写入 `.claude/memory/content-fill-techniques.md`。
+- 归档报告必须写入 `人工精修学习摘要`：采用基线、比较来源、写入了哪些技巧、无法学习时的原因。
+- 不得因为“未询问作者是否转正”而跳过人工精修学习；确认制只适用于 revision notes 中的修改建议/要求。
+
 ## 归档 DOCX 生成（高优先级）
 
 归档 Markdown 定稿是系统源文件，必须保持为 `archives/vol-{N}-ch-{M}.md`，不得为了排版或引号规范而原地改写。归档写入 `.md` 后，必须自动生成同名 DOCX 阅读副本：
@@ -39,7 +54,7 @@ python tools/format_archive_prose.py md-to-docx <final_archive> --force
 - `采用基线 -> final_archive` 的差异写入 `用户精修学习候选`。
 - `drafts/vol-{N}-ch-{M}.md -> final_archive` 的差异写入 `最终成稿偏好候选`，不得和“用户修正 AI 润色”混为一类。
 - 若 `reviews/audit/vol-{N}-ch-{M}-ai-polish-baseline.md` 存在，可额外写入 `AI 润色修正候选`，但它不覆盖采用基线推断结果。
-- 所有候选都必须等待作者确认后，才允许写入长期记忆或知识库。
+- 人工精修学习结果直接写入 `.claude/memory/polish-techniques.md`；只有无法判断采用基线时才询问作者确认基线。
 
 归档时 lore-keeping 的标准操作流程。
 
@@ -257,21 +272,25 @@ settings/character-setting/{中文角色名}.md
 
 如有违规，标注到 status.md 或归档报告供作者下次修正，不阻断归档。
 
-### Step 6: 写作反馈收集
+### Step 6: 归档人工精修学习
 
-先问作者（或从对话中提取）：
+归档正文是作者已经接受的最终文本。只要存在可比较来源，就必须自动学习作者实际采用的精修方式，不需要再询问作者是否“转正”。
 
-> “这次写这一章，你有没有什么写作上的要求、修改习惯，或者发现章纲/内容填充稿没考虑到的地方？分几类说就行。”
+执行步骤：
 
-引导作者回顾三类反馈：
+1. 读取 `.agent/task/archive-order.md` 中的 `draft_candidate` / `source` / `adopted_candidate`；如果归档报告或 order 已明确写出来源，例如 `drafts/vol-{N}-ch-{M}-anti-ai copy.md（作者人工润色）`，直接使用该文件作为采用基线。
+2. 如果没有明确来源，按本文件前文的“采用基线自动推断规则”比较同章候选；只有无法判断基线时才询问作者。
+3. 对比 `采用基线 -> archives/vol-{N}-ch-{M}.md`，提取作者已经实际采用的精修技巧，写入 `.claude/memory/polish-techniques.md`，分类为 `人工精修机器润色稿技巧` 或 `人工精修正文草稿技巧`。
+4. 如果存在 `contents/vol-{N}-ch-{M}-content.md`，同时对比 `contents -> archives/vol-{N}-ch-{M}.md`，提取 `内容填充稿转正文技巧`。
+5. 在 `reviews/archive/vol-{N}-ch-{M}-archive-report.md` 写入 `## 人工精修学习摘要`，记录采用基线、比较来源、写入文件、技巧分类和无法学习原因。
+6. 如果发现适合前置到内容填充阶段的技巧，在归档报告写入 `建议进入 content-fill-techniques.md 的候选规则`，等待作者确认后再同步到 `.claude/memory/content-fill-techniques.md`。
+7. 如果正文与采用基线完全一致，也必须在归档报告中写明 `无人工精修差异，未追加 polish-techniques.md`，不得静默跳过。
 
-1. 写作要求：文风、节奏、描写、对话的具体偏好。
-2. 反 AI 修改：删掉了哪些 AI 味表达。
-3. 内容填充/章纲遗漏：实际写作时发现哪些内容或方向偏差。
+本步骤不走 revision-notes 的“候选 -> 作者确认 -> 转正”流程。作者已经归档的最终正文是已接受反馈，学习结果直接进入 `.claude/memory/polish-techniques.md`。
 
-如果作者说“没什么特别的”，不得从 drafts 草稿/润色稿 vs 最终正文 diff 中自动提取并转正修改意见。可将 diff 中发现的疑似写作模式写入归档报告的“候选观察”部分，等待作者以后明确确认。
+### Step 6.5: 清理章节临时修改意见
 
-如果存在 `.agent/revision-notes/vol-{N}-ch-{M}.md`，同时读取它，并进入“清理章节临时修改意见”流程：
+如果存在 `.agent/revision-notes/vol-{N}-ch-{M}.md`，读取它并进入“清理章节临时修改意见”流程：
 
 1. 将 `[keep]`、`[avoid]`、`[closed]`、仍 `[open]` 的条目分组列为候选。
 2. 标注每条是“仅本章有效”还是“可能适合作为长期修改意见”。
@@ -279,7 +298,7 @@ settings/character-setting/{中文角色名}.md
 4. 只有作者明确选择的条目，才可写入 `.claude/memory/writing-memory.md`、`.claude/knowledge/anti-ai.md` 或 `.claude/knowledge/permanent-memory.md`。
 5. 未被选择的条目不进入长期记忆，只写入归档报告。
 
-不得因为 diff、reader 评价、AI 自行判断“可复用”就自动转正。
+注意：这条限制不适用于 Step 6 的归档人工精修学习。`采用基线 -> final_archive` 和 `contents -> final_archive` 中提取出的作者实际成稿技巧，仍必须自动写入 `.claude/memory/polish-techniques.md`。
 
 ### Step 7: 动态记忆合并
 
@@ -288,6 +307,8 @@ settings/character-setting/{中文角色名}.md
 - 写作要求：仅在作者选择转正后追加到 `.claude/memory/writing-memory.md`。
 - 反 AI 修改：仅在作者选择转正后语义合并到 `.claude/knowledge/anti-ai.md`。
 - 内容填充/章纲遗漏：仅在作者选择转正后追加到 `.claude/memory/chapter-memory.md`。
+
+注意：Step 6 已经写入的 `.claude/memory/polish-techniques.md` 不受本确认流程限制。
 
 合并前必须展示给作者确认分类是否准确。若作者未选择转正，跳过长期记忆写入。
 
@@ -345,6 +366,8 @@ settings/character-setting/{中文角色名}.md
 - [ ] timeline 已追加本章事件。
 - [ ] numeric-ledger 已检查并更新（如本章涉及 P0/P1 数值）。
 - [ ] 正文一致性检查完成。
+- [ ] 人工精修学习已完成：已追加 `.claude/memory/polish-techniques.md`，或已在归档报告写明无差异/无可比较来源/无法判断基线。
+- [ ] 归档报告包含 `人工精修学习摘要`。
 - [ ] 本章 revision notes 已读取并完成清理询问。
 - [ ] 只有作者选择转正的修改意见进入长期记忆；未选择条目只写入归档报告。
 - [ ] hooks 健康检查已执行。

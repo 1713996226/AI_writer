@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="620" viewBox="0 0 1280 620" role="img" aria-labelledby="title desc">
+  <title id="title">AI-writer-helper 设定检索机制</title>
+  <desc id="desc">展示 agent 通过本地工具查询设定，而不是一次性读取全部设定库。</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .panel { fill: #ffffff; stroke: #d9e2ef; stroke-width: 2; }
+      .card { fill: #ffffff; stroke: #cbd8e8; stroke-width: 2; }
+      .blue { fill: #eaf3ff; stroke: #8db9f2; }
+      .green { fill: #ecfdf5; stroke: #84cca8; }
+      .amber { fill: #fff7e6; stroke: #e5bd65; }
+      .rose { fill: #fff1f2; stroke: #e9a0aa; }
+      .muted { fill: #f1f5f9; stroke: #cbd5e1; }
+      .title { fill: #14213d; font: 700 32px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; }
+      .subtitle { fill: #526172; font: 16px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; }
+      .label { fill: #1f2937; font: 700 19px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; }
+      .small { fill: #475569; font: 15px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; }
+      .tiny { fill: #64748b; font: 13px "Microsoft YaHei", "Noto Sans CJK SC", Arial, sans-serif; }
+      .code { fill: #334155; font: 14px Consolas, "Microsoft YaHei", monospace; }
+      .arrow { stroke: #64748b; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .soft { stroke: #94a3b8; stroke-width: 2; fill: none; stroke-dasharray: 7 7; marker-end: url(#arrow-soft); }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-soft" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1280" height="620" rx="28"/>
+  <text class="title" x="64" y="70">设定检索：让工具读设定，让 agent 读结果</text>
+  <text class="subtitle" x="64" y="102">不把完整世界观塞进上下文，而是由本地工具定位命中内容，再把必要片段反馈给 agent。</text>
+
+  <rect class="panel" x="54" y="138" width="1172" height="360" rx="18"/>
+
+  <g transform="translate(92 210)">
+    <rect class="card blue" x="0" y="0" width="174" height="110" rx="16"/>
+    <text class="label" x="87" y="38" text-anchor="middle">写作 agent</text>
+    <text class="small" x="87" y="66" text-anchor="middle">只提出查询意图</text>
+    <text class="tiny" x="87" y="88" text-anchor="middle">角色 / 地点 / 规则 / 数值</text>
+  </g>
+
+  <line class="arrow" x1="274" y1="265" x2="356" y2="265"/>
+  <text class="tiny" x="315" y="244" text-anchor="middle">query</text>
+
+  <g transform="translate(370 196)">
+    <rect class="card green" x="0" y="0" width="250" height="138" rx="16"/>
+    <text class="label" x="125" y="36" text-anchor="middle">本地检索工具</text>
+    <text class="code" x="125" y="66" text-anchor="middle">tools/setting_search.py</text>
+    <text class="small" x="125" y="96" text-anchor="middle">按文件名、aliases、标题块命中</text>
+    <text class="tiny" x="125" y="118" text-anchor="middle">必要时再由 setting_lint.py 审计结构</text>
+  </g>
+
+  <line class="arrow" x1="632" y1="265" x2="714" y2="265"/>
+  <text class="tiny" x="673" y="244" text-anchor="middle">search</text>
+
+  <g transform="translate(730 168)">
+    <rect class="card amber" x="0" y="0" width="250" height="194" rx="16"/>
+    <text class="label" x="125" y="34" text-anchor="middle">分层设定库</text>
+    <text class="code" x="26" y="70">settings/world-setting/</text>
+    <text class="code" x="26" y="96">settings/character-setting/</text>
+    <text class="code" x="26" y="122">settings/numeric-ledger.md</text>
+    <text class="code" x="26" y="148">settings/timeline.md</text>
+    <text class="tiny" x="125" y="174" text-anchor="middle">设定越大，越需要先定位再读取</text>
+  </g>
+
+  <path class="arrow" d="M 860 374 C 790 458, 568 458, 505 350"/>
+  <text class="tiny" x="684" y="442" text-anchor="middle">返回命中文件或标题块</text>
+
+  <path class="arrow" d="M 370 326 C 298 414, 184 410, 174 328"/>
+  <text class="tiny" x="270" y="392" text-anchor="middle">只把必要设定交给 agent</text>
+
+  <g transform="translate(1014 196)">
+    <rect class="card rose" x="0" y="0" width="164" height="138" rx="16"/>
+    <text class="label" x="82" y="36" text-anchor="middle">避免</text>
+    <text class="small" x="82" y="66" text-anchor="middle">全量读取设定</text>
+    <text class="small" x="82" y="94" text-anchor="middle">上下文污染</text>
+    <text class="small" x="82" y="122" text-anchor="middle">token 膨胀</text>
+  </g>
+
+  <line class="soft" x1="980" y1="265" x2="1006" y2="265"/>
+
+  <rect class="panel" x="116" y="524" width="1048" height="58" rx="14"/>
+  <text class="small" x="640" y="559" text-anchor="middle">核心收益：agent 读取更少、更准，长篇写到几十章后仍能稳定找回设定，而不是依赖模型记忆硬撑。</text>
+</svg>

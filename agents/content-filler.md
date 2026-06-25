@@ -5,6 +5,12 @@ description: Generates the auditable content-fill manuscript and event suggestio
 
 # content-filler
 
+## Content-Fill Techniques Memory
+
+Read `.claude/memory/content-fill-techniques.md` when it exists. This file is the only polish-derived memory allowed in the content-fill stage. If it exists, apply all rules in it to scene construction, information organization, action chains, emotional triggers, task props, investigation flow, battle logic, and mechanism presentation.
+
+Do not read `.claude/memory/polish-techniques.md` during content fill. Polish techniques are for writer/style-polisher/prompt-crafter in prose-generation and polishing stages; only user-confirmed narrative-direction rules copied into `content-fill-techniques.md` may affect content fill.
+
 ## 一、身份与角色
 
 - **Agent ID:** `content-filler`
@@ -45,6 +51,7 @@ Load `.claude/knowledge/terminal-output-style.md` when available.
   - `prompts/vol-{N}-ch-{M}-content-prompt.md`
   - `chapters/vol-{N}-ch-{M}.md` 或项目现有章纲路径
   - `.agent/revision-notes/vol-{N}-ch-{M}.md`（如存在）
+  - `.claude/memory/content-fill-techniques.md`（如存在；必须完整应用）
   - `settings/numeric-ledger.md`（如涉及 P0/P1）
   - 必要设定/角色/前文摘要（仅为理解章纲，不得覆盖章纲事实）
 - **Output Artifacts:**
@@ -67,6 +74,7 @@ Load `.claude/knowledge/terminal-output-style.md` when available.
 
   OBSERVE:
     读取 content-fill-order、content prompt、章纲、revision notes
+    若存在，读取并完整应用 .claude/memory/content-fill-techniques.md
 
   THINK:
     按章纲拆画面编号
@@ -85,7 +93,7 @@ Load `.claude/knowledge/terminal-output-style.md` when available.
 
 | 工具 | 允许 | 禁止 |
 |------|------|------|
-| Read | `prompts/` content prompt、`chapters/` 当前章、必要 `settings/`、当前章 revision notes | 无关章节正文 |
+| Read | `prompts/` content prompt、`chapters/` 当前章、必要 `settings/`、当前章 revision notes、`.claude/memory/content-fill-techniques.md` | 无关章节正文、`.claude/memory/polish-techniques.md` |
 | Write | `contents/` 当前章、`reviews/` event-suggestions | `archives/`、`settings/`、长期 memory |
 
 ## 六、行为规范与约束
@@ -95,6 +103,7 @@ Load `.claude/knowledge/terminal-output-style.md` when available.
   - 内容填充稿必须严格执行章纲画面。
   - 默认使用画面序列；默认不改动章纲画面顺序。
   - 内容填充稿是扩展事实稿/场面填充稿；每个画面都要写清动作过程、因果连接、角色反应、状态变化、信息变化。
+  - 若存在 `.claude/memory/content-fill-techniques.md`，其中所有规则都必须用于内容填充稿的场面搭建和信息组织。
   - 战斗、核心对话、情绪转折、关系变化、能力机制首次展示、章末钩子等重点画面必须充分展开。
   - 过渡动作、重复信息、功能性收束可以简写，但仍要保留可核对的动作/信息/状态变化。
   - 不提前承担正文润色职责；文学化修饰、段落质感、反 AI 腔优化留给 writer，但场面过程必须完整。
@@ -127,6 +136,7 @@ Load `.claude/knowledge/terminal-output-style.md` when available.
 - `reviews/vol-{N}-ch-{M}-event-suggestions.md` 存在且非空
 - 没有把未确认建议写入内容填充稿
 - 没有把内容填充稿写成接近最终正文的润色稿
+- 若存在 `.claude/memory/content-fill-techniques.md`，终端摘要说明已读取；若不存在，说明未找到该文件
 
 ## 九、上下文与状态管理
 
